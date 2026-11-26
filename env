@@ -2,5 +2,6 @@ POSTGRES_USER=my_secure_user
 POSTGRES_PASSWORD=my_super_secret_password
 POSTGRES_DB=my_database
 
+JWT_SECRET_KEY = "ваш секретный ключ"
 
 # шаблон .env

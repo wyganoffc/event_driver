@@ -1,0 +1,39 @@
+from pydantic import BaseModel, Field
+
+class Base(BaseModel):
+    pass
+
+class UserSchema(Base):
+    """Модель пользователя"""
+    id: int = Field(gt=0, description="Номер пользователя")
+    name: str = Field(min_length=1, max_length=50, description="Имя пользователя")
+    email: str = Field(min_length=10, max_length=150, description="Почта")
+
+class ProductSchema(Base):
+    """Модель товара"""
+    id: int = Field(gt=0, description="Номер товара")
+    name: str = Field(min_length=1, max_length=200, description="Название товара")
+    salesman: str = Field(min_length=1, max_length=50, description="Продавец")
+
+class OrderSchema(Base):
+    """Модель заказа"""
+    id: int = Field(gt=0, description="Номер заказа")
+    customer: UserSchema
+
+class OrderItemSchema(Base):
+    """Модель товара по номеру"""
+    id: int = Field(gt=0, description="Номер заказа")
+    product: ProductSchema
+
+class RefreshSchema(Base):
+    refresh_token: str
+
+class AuthSchema(Base):
+    login: str = Field(min_length=1, max_length=50, description="Имя пользователя")
+    password1: str = Field(min_length=1, max_length=50, description="Пароль")
+    password2: str = Field(min_length=1, max_length=50, description="Пароль")
+    email: str = Field(min_length=10, max_length=150, description="Почта")
+
+class LoginSchema(Base):
+    login: str = Field(min_length=1, max_length=50, description="Имя пользователя")
+    password: str = Field(min_length=1, max_length=50, description="Пароль")
