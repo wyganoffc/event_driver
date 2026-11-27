@@ -6,10 +6,11 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 class Base(DeclarativeBase):
     pass
 
-class Users(Base):
+class UsersModel(Base):
     __tablename__ = "users"
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, nullable=False)
-    jwt: Mapped[str] = mapped_column(Text, nullable=False)
+    access: Mapped[str] = mapped_column(Text, nullable=False)
+    refresh: Mapped[str] = mapped_column(Text, nullable=False)
     login: Mapped[str] = mapped_column(String(50), nullable=False)
     password: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(50), nullable=False)

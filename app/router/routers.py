@@ -8,14 +8,14 @@ app = FastAPI(
     version="0.1.0"
 )
 
-@app.get("/health")
+@app.get("/health", status_code=200)
 async def get_health():
     return Response(status_code=200)
 
-@app.post("/auth/register")
+@app.post("/auth/register", status_code=201)
 async def post_register(data: AuthSchema):
     ...
 
-@app.post("/auth/login")
-async def post_login(data: LoginSchema):
+@app.get("/auth/login", status_code=200)
+async def get_login(data: LoginSchema):
     ...

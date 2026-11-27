@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "event_driven"
-version = "0.3.0"
+version = "0.3.1"
 description = "бэкенд мини-маркетплейса"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -24,7 +24,9 @@ dependencies = [
     "fastapi>=0.115.0",
     "pyjwt>=2.15.1",
     "dotenv>=0.9.9",
-    "pwdlib>=0.4.2"
+    "pwdlib>=0.4.2",
+    "sqlalchemy>=2.1.8",
+    "asyncpg>=0.32.0"
 ]
 
 [project.optional-dependencies]
