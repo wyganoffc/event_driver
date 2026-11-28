@@ -12,9 +12,9 @@ if not SECRET_KEY:
 ALGORITHM = "HS256"
 
 
-def create_acceess_token(user_id: int, email: str) -> str:
+def create_acceess_token(email: str) -> str:
     payload = {
-        "sub": str(user_id),
+        "sub": str(uuid.uuid4()),
         "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
         "iat": datetime.now(timezone.utc),
         "type": "access",
@@ -22,9 +22,9 @@ def create_acceess_token(user_id: int, email: str) -> str:
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-def create_refresh_token(user_id: int, email: str) -> str:
+def create_refresh_token(email: str) -> str:
     payload = {
-        "sub": str(user_id),
+        "sub": str(uuid.uuid4()),
         "exp": datetime.now(timezone.utc) + timedelta(days=1),
         "iat": datetime.now(timezone.utc),
         "type": "refresh",

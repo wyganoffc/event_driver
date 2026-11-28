@@ -11,7 +11,6 @@ async def new_user(data: dict) -> bool:
         async with session.begin():
             try:
                 user = UsersModel(
-                    id = data["id"],
                     access = data["access"],
                     refresh = data["refresh"],
                     login = data["refresh"],
@@ -31,13 +30,15 @@ async def get_user(login: str) -> dict | None:
                 stmt = select(UsersModel.access,
                               UsersModel.refresh,
                               UsersModel.password,
-                              UsersModel.role).where(UsersModel.login == login)
+                              UsersModel.role,
+                              UsersModel.email).where(UsersModel.login == login)
                 res = await session.execute(stmt)
                 data = list(res.scalars().all())
                 result = {"access": data[0],
                           "refresh": data[1],
                           "password": data[2],
-                          "role": data[3]
+                          "role": data[3],
+                          "email": data[4]
                           }
                 return result
             except:
@@ -54,5 +55,16 @@ async def insert_tokens(login: str, access: str, refresh: str) -> bool:
                 user.access = access
                 await user.commit()
                 return True
+            except:
+                return False
+
+async def get_login(login: str) -> bool:
+    async with async_session() as session:
+        async with session.begin():
+            try:
+                stmt = select(UsersModel.login).where(UsersModel.login == login)
+                result = await session.execute(stmt)
+                user = result.scalar_one_or_none()
+                return False if user is None else True
             except:
                 return False
