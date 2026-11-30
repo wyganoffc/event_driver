@@ -1,5 +1,5 @@
 from app.repository.database import engine, async_session
-from app.repository.models import Base, UsersModel
+from app.repository.models import Base, Users
 from sqlalchemy import select
 
 async def init_db():
@@ -10,7 +10,7 @@ async def new_user(data: dict) -> bool:
     async with async_session() as session:
         async with session.begin():
             try:
-                user = UsersModel(
+                user = Users(
                     access = data["access"],
                     refresh = data["refresh"],
                     login = data["refresh"],
@@ -27,11 +27,11 @@ async def get_user(login: str) -> dict | None:
     async with async_session() as session:
         async with session.begin():
             try:
-                stmt = select(UsersModel.access,
-                              UsersModel.refresh,
-                              UsersModel.password,
-                              UsersModel.role,
-                              UsersModel.email).where(UsersModel.login == login)
+                stmt = select(Users.access,
+                              Users.refresh,
+                              Users.password,
+                              Users.role,
+                              Users.email).where(Users.login == login)
                 res = await session.execute(stmt)
                 data = list(res.scalars().all())
                 result = {"access": data[0],
@@ -48,7 +48,7 @@ async def insert_tokens(login: str, access: str, refresh: str) -> bool:
     async with async_session() as session:
         async with session.begin():
             try:
-                stmt = select(UsersModel).where(UsersModel.login == login)
+                stmt = select(Users).where(Users.login == login)
                 result = await session.execute(stmt)
                 user = result.scalar_one_or_none()
                 user.refresh = refresh
@@ -62,7 +62,7 @@ async def get_login(login: str) -> bool:
     async with async_session() as session:
         async with session.begin():
             try:
-                stmt = select(UsersModel.login).where(UsersModel.login == login)
+                stmt = select(Users.login).where(Users.login == login)
                 result = await session.execute(stmt)
                 user = result.scalar_one_or_none()
                 return False if user is None else True
