@@ -2,7 +2,6 @@ from app.repository.database import engine, async_session
 from app.repository.models import Base, Users, Refresh
 from sqlalchemy import select
 import uuid
-from app.service.reglog import verify_token
 
 async def init_db():
     async with engine.begin() as conn:
@@ -72,8 +71,7 @@ async def get_token(refresh: str):
     async with async_session() as session:
         async with session.begin():
             try:
-                token = verify_token(refresh)
-                stmt = select(Users.login).where(Refresh.token == token)
+                stmt = select(Users.login).where(Refresh.token == refresh)
                 result = await session.execute(stmt)
                 id = result.scalar_one_or_none()
                 sstmt = select(Users.login).where(Users.id == id)
