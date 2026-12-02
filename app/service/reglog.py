@@ -12,27 +12,25 @@ if not SECRET_KEY:
 ALGORITHM = "HS256"
 
 
-def create_acceess_token(email: str) -> str:
+def create_acceess_token() -> str:
     payload = {
         "sub": str(uuid.uuid4()),
         "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
         "iat": datetime.now(timezone.utc),
-        "type": "access",
-        "email": email
+        "type": "access"
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-def create_refresh_token(email: str) -> str:
+def create_refresh_token() -> str:
     payload = {
         "sub": str(uuid.uuid4()),
         "exp": datetime.now(timezone.utc) + timedelta(days=1),
         "iat": datetime.now(timezone.utc),
         "type": "refresh",
-        "email": email
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-def verify_token(token: str) -> dict | None:
+def verify_token(token) -> dict | None:
     try:
         return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     except jwt.ExpiredSignatureError:

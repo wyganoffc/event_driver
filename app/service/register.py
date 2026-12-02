@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from fastapi.responses import Response
 from app.repository.schemas import AuthSchema
-from app.service.reglog import create_acceess_token, create_refresh_token, create_hash
+from app.service.reglog import create_hash
 from app.repository.actions import get_login, new_user
 
 async def register(data: AuthSchema):
@@ -18,13 +18,9 @@ async def register(data: AuthSchema):
             headers={"X-Error-Code": "INCORRECT_PASSWORD"},
         )
 
-    access = create_acceess_token(data.email)
-    refresh = create_refresh_token(data.email)
     hash_password = await create_hash(data.password1)
 
     datafdb = {
-        "access": access,
-        "refresh": refresh,
         "login": data.login,
         "password": hash_password,
         "role": "user",
