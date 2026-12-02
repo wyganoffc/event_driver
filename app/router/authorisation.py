@@ -20,7 +20,7 @@ async def post_register(data: AuthSchema):
     return {"access_token": access}
 
 @router.get("/auth/login", status_code=200)
-async def get_login(refresh_token: str | None = Cookie(default=None), data: RefreshSchema | None  = None):
+async def get_login(refresh_token: str | None = Cookie(default=None), data: RefreshSchema | None = None):
     if verify_token(refresh_token):
         dat = await get_token(refresh_token)
         res = await login(dat)
@@ -38,6 +38,6 @@ async def get_login(refresh_token: str | None = Cookie(default=None), data: Refr
     access = create_acceess_token()
     return access
 
-@router.post("/refresh", status_code=201):
+@router.post("/refresh", status_code=201)
 def post_refresh(creds: HTTPAuthorizationCredentials = Depends(security)):
     ...
