@@ -20,23 +20,29 @@ async def post_register(data: AuthSchema):
     return {"access_token": access}
 
 @router.get("/auth/login", status_code=200)
-async def get_login(refresh_token: str | None = Cookie(default=None), data: RefreshSchema | None = None):
-    if verify_token(refresh_token):
-        dat = await get_token(refresh_token)
-        res = await login(dat)
-        refresh = create_refresh_token()
-        Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
-        await new_refresh(refresh=refresh)
-        return res
-    elif verify_token(data):
-        dat = await get_token(data.refresh_token)
-        res = await login(dat)
-        refresh = create_refresh_token()
-        Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
-        await new_refresh(refresh=refresh)
-        return res
+async def get_login(creds: HTTPAuthorizationCredentials = Depends(security), refresh_token: str | None = Cookie(default=None), data: RefreshSchema | None = None):
+    if verify_token(creds):
+        try:
+            dat = await get_token(refresh_token)
+            res = await login(dat)
+            refresh = create_refresh_token()
+            Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
+            await new_refresh(refresh=refresh)
+            return res
+        except:
+            dat = await get_token(data.refresh_token)
+            res = await login(dat)
+            refresh = create_refresh_token()
+            Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
+            await new_refresh(refresh=refresh)
+            return res
     access = create_acceess_token()
-    return access
+    dat = await get_token(data.refresh_token)
+    res = await login(dat)
+    refresh = create_refresh_token()
+    Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
+    await new_refresh(refresh=refresh)
+    return {"new_access": access, "result": res}
 
 @router.post("/refresh", status_code=201)
 def post_refresh(creds: HTTPAuthorizationCredentials = Depends(security)):
