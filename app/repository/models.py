@@ -16,5 +16,4 @@ class Users(Base):
 
 class Refresh(Base):
     __tablename__ = "refresh"
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, nullable=False)
     token: Mapped[str] = mapped_column(Text, nullable=False)

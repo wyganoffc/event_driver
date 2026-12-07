@@ -1,7 +1,8 @@
 from app.repository.database import engine, async_session
 from app.repository.models import Base, Users, Refresh
 from sqlalchemy import select
-import uuid
+import uuid, jwt
+from app.service.reglog import verify_token
 
 async def init_db():
     async with engine.begin() as conn:
@@ -34,6 +35,7 @@ async def get_user(login: str) -> dict | None:
                 res = await session.execute(stmt)
                 data = list(res.scalars().all())
                 result = {
+                    "login": login,
                     "password": data[0],
                     "role": data[1],
                     "email": data[2]
@@ -57,10 +59,7 @@ async def new_refresh(refresh: str):
     async with async_session() as session:
         async with session.begin():
             try:
-                refreshret = Refresh(
-                    id=str(uuid.uuid4()),
-                    refresh=refresh
-                )
+                refreshret = Refresh(refresh=refresh)
                 session.add(refreshret)
                 session.commit()
                 return True
@@ -71,13 +70,12 @@ async def get_token(refresh: str):
     async with async_session() as session:
         async with session.begin():
             try:
-                stmt = select(Users.login).where(Refresh.token == refresh)
-                result = await session.execute(stmt)
-                id = result.scalar_one_or_none()
-                sstmt = select(Users.login).where(Users.id == id)
-                sresult = await session.execute(sstmt)
-                user = sresult.scalar_one_or_none()
-                data = get_user(user)
-                return data
+                data = jwt.decode(refresh)
+                if verify_token(data):
+                    stmt = select(Users.login).where(Users.id == data.get("sub"))
+                    result = await session.execute(stmt)
+                    login = result.scalar_one_or_none()
+                    ret = get_user(login)
+                    return ret
             except:
                 return None

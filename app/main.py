@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.router.authorisation import router
+from app.router.authorisation import aurouter
 from fastapi.responses import Response
 
 app = FastAPI(
@@ -12,4 +12,4 @@ app = FastAPI(
 async def get_health():
     return Response(status_code=200)
 
-app.include_router(router)
+app.include_router(aurouter)
