@@ -4,6 +4,8 @@ import uuid
 import os
 from dotenv import load_dotenv
 from pwdlib import PasswordHash
+from app.repository.actions import get_user, get_token
+from fastapi import Depends, HTTPException
 
 load_dotenv()
 SECRET_KEY = os.getenv("JWT_SECRET_KEY")
@@ -42,3 +44,20 @@ def verify_token(token) -> dict | None:
 def create_hash(password):
     password_hash = PasswordHash.recommended()
     return password_hash.hash(password)
+
+def get_current_user(refresh: str | None = None, login: str | None = None):
+    if login:
+        user = get_user(login=login)
+        return user["id"]
+    user = get_token(refresh=refresh)
+    return user
+
+def require_role(role: str):
+    def role_check(current_user = Depends(get_current_user)):
+        if current_user.role != role:
+            raise HTTPException(
+                status_code=403,
+                detail="Недостаточно прав для выполнения операции",
+            )
+        return current_user
+    return role_check

@@ -20,6 +20,7 @@ async def new_user(data: dict) -> bool:
                     email = data["email"]
                 )
                 session.add(user)
+                session.flush()
                 session.commit()
                 return True
             except:
@@ -31,14 +32,16 @@ async def get_user(login: str) -> dict | None:
             try:
                 stmt = select(Users.password,
                               Users.role,
-                              Users.email).where(Users.login == login)
+                              Users.email,
+                              Users.id).where(Users.login == login)
                 res = await session.execute(stmt)
                 data = list(res.scalars().all())
                 result = {
                     "login": login,
                     "password": data[0],
                     "role": data[1],
-                    "email": data[2]
+                    "email": data[2],
+                    "id": data[3]
                           }
                 return result
             except:
