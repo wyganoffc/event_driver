@@ -17,3 +17,10 @@ class Users(Base):
 class Refresh(Base):
     __tablename__ = "refresh"
     token: Mapped[str] = mapped_column(Text, nullable=False)
+
+class Product(Base):
+    __tablename__ = "productes"
+    id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
+    seller: Mapped[Users]
+    price: Mapped[int] = mapped_column(nulladble=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)

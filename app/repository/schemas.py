@@ -1,4 +1,7 @@
 from pydantic import BaseModel, Field
+from typing import Literal
+
+Role = Literal["user", "seller", "admin"]
 
 class Base(BaseModel):
     pass
@@ -33,6 +36,7 @@ class AuthSchema(Base):
     password1: str = Field(min_length=1, max_length=50, description="Пароль")
     password2: str = Field(min_length=1, max_length=50, description="Пароль")
     email: str = Field(min_length=10, max_length=150, description="Почта")
+    role: Role
 
 class LoginSchema(Base):
     login: str = Field(min_length=1, max_length=50, description="Имя пользователя")

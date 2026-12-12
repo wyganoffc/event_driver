@@ -11,6 +11,12 @@ async def register(data: AuthSchema):
             detail={"error": "using_login", "message": "Логин занят"},
             headers={"X-Error-Code": "USING_LOGIN"},
         )
+    if data.role == "admin":
+        raise HTTPException(
+            status_code=403,
+            detail={"error": "forbiden", "message": "дождитесь ручного внесения от другого администратора"},
+            headers={"X-Error-Code": "FORBIDEN"},
+        )
     if data.password1 != data.password2:
         raise HTTPException(
             status_code=400,
@@ -23,7 +29,7 @@ async def register(data: AuthSchema):
     datafdb = {
         "login": data.login,
         "password": hash_password,
-        "role": "user",
+        "role": data.role,
         "email": data.email
     }
 

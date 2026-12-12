@@ -13,7 +13,7 @@ async def new_user(data: dict) -> bool:
         async with session.begin():
             try:
                 user = Users(
-                    id = uuid.uuid4(),
+                    # id = uuid.uuid4(),
                     login = data["login"],
                     password = data["password"],
                     role = data["role"],
