@@ -52,8 +52,8 @@ def get_current_user(refresh: str | None = None, login: str | None = None):
     user = get_token(refresh=refresh)
     return user
 
-def require_role(role: str):
-    def role_check(current_user = Depends(get_current_user)):
+def require_role(role: str, refresh: str | None = None, login: str | None = None):
+    def role_check(current_user = Depends(get_current_user(refresh, login))):
         if current_user.role != role:
             raise HTTPException(
                 status_code=403,

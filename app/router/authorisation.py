@@ -17,7 +17,8 @@ async def post_register(data: AuthSchema):
     refresh = create_refresh_token()
     Response.set_cookie(key="refresh_token", value=refresh, httponly=True)
     await new_refresh(refresh=refresh)
-    return {"access_token": access, "status_code": 200}
+    # рефакторить ответы надо на Responce
+    return {"access_token": access, "status_code": 201}
 
 @aurouter.get("/auth/login", status_code=200)
 async def get_login(creds: HTTPAuthorizationCredentials | None = Depends(security), refresh_token: str | None = Cookie(default=None), data: RefreshSchema | None = None):
@@ -39,12 +40,23 @@ async def get_login(creds: HTTPAuthorizationCredentials | None = Depends(securit
             res = await login(user)
             return res
     access = create_acceess_token()
-    dat = await get_token(data.refresh_token)
-    user = LoginSchema(
-        login=dat.get("login"),
-        password=dat.get("password")
-    )
-    res = await login(user)
+    if refresh_token:
+        dat = await get_token(refresh_token)
+        user = LoginSchema(
+            login=dat.get("login"),
+            password=dat.get("password")
+        )
+        res = await login(user)
+        return {"new_access": access, "result": res}
+    if data:
+        dat = await get_token(data.refresh_token)
+        user = LoginSchema(
+            login=dat.get("login"),
+            password=dat.get("password")
+        )
+        res = await login(user)
+        return {"new_access": access, "result": res}
+    res = False
     return {"new_access": access, "result": res}
 
 @aurouter.post("/refresh", status_code=201)

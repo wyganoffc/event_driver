@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import String, Text
+from sqlalchemy import String, Text, CheckConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -21,6 +21,8 @@ class Refresh(Base):
 class Product(Base):
     __tablename__ = "productes"
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
-    seller: Mapped[Users]
-    price: Mapped[int] = mapped_column(nulladble=False)
+    salesman: Mapped[Users]
+    price: Mapped[int] = mapped_column(CheckConstraint("price > 0"), nulladble=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    status: Mapped[str] = mapped_column(String(50), nullable=False)
+    count: Mapped[int] = mapped_column(CheckConstraint("count >= 0"), nullable=False)

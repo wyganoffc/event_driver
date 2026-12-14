@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from app.router.authorisation import aurouter
 from fastapi.responses import Response
+from app.router.create_product import cprouter
+from app.router.admin_router import adrouter
 
 app = FastAPI(
     title="event_driven",
@@ -13,3 +15,5 @@ async def get_health():
     return Response(status_code=200)
 
 app.include_router(aurouter)
+app.include_router(cprouter)
+app.include_router(adrouter)

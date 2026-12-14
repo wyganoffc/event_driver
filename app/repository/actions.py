@@ -1,8 +1,9 @@
 from app.repository.database import engine, async_session
-from app.repository.models import Base, Users, Refresh
+from app.repository.models import Base, Users, Refresh, Product
 from sqlalchemy import select
 import uuid, jwt
 from app.service.reglog import verify_token
+from app.repository.schemas import ProductSchema
 
 async def init_db():
     async with engine.begin() as conn:
@@ -19,9 +20,9 @@ async def new_user(data: dict) -> bool:
                     role = data["role"],
                     email = data["email"]
                 )
-                session.add(user)
-                session.flush()
-                session.commit()
+                await session.add(user)
+                await session.flush()
+                await session.commit()
                 return True
             except:
                 return False
@@ -53,7 +54,7 @@ async def get_login(login: str) -> bool:
             try:
                 stmt = select(Users.login).where(Users.login == login)
                 result = await session.execute(stmt)
-                user = result.scalar_one_or_none()
+                user = await result.scalar_one_or_none()
                 return False if user is None else True
             except:
                 return False
@@ -63,8 +64,9 @@ async def new_refresh(refresh: str):
         async with session.begin():
             try:
                 refreshret = Refresh(refresh=refresh)
-                session.add(refreshret)
-                session.commit()
+                await session.add(refreshret)
+                await session.flush()
+                await session.commit()
                 return True
             except:
                 return False
@@ -82,3 +84,20 @@ async def get_token(refresh: str):
                     return ret
             except:
                 return None
+
+async def new_product(product: ProductSchema):
+    async with async_session() as session:
+        async with session.begin():
+            try:
+                prod = Product(name=product.name,
+                               salesname=product.salesname,
+                               price=product.price,
+                               currency=product.currency,
+                               status="in stock",
+                               count=product.count)
+                await session.add(prod)
+                await session.flush()
+                await session.commit()
+                return True
+            except:
+                return False

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Literal
 
-Role = Literal["user", "seller", "admin"]
+Role = Literal["user", "salesman", "admin"]
 
 class Base(BaseModel):
     pass
@@ -14,9 +14,11 @@ class UserSchema(Base):
 
 class ProductSchema(Base):
     """Модель товара"""
-    id: int = Field(gt=0, description="Номер товара")
     name: str = Field(min_length=1, max_length=200, description="Название товара")
     salesman: str = Field(min_length=1, max_length=50, description="Продавец")
+    price: int = Field(gt=0)
+    currency: str = Field(min_length=3, max_length=3)
+    count: int = Field(gt=1)
 
 class OrderSchema(Base):
     """Модель заказа"""
