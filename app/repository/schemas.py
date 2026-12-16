@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Literal
+from app.repository.models import Users
 
 Role = Literal["user", "salesman", "admin"]
 
@@ -23,7 +24,8 @@ class ProductSchema(Base):
 class OrderSchema(Base):
     """Модель заказа"""
     id: int = Field(gt=0, description="Номер заказа")
-    customer: UserSchema
+    customer: Users
+    buyer: Users
 
 class OrderItemSchema(Base):
     """Модель товара по номеру"""

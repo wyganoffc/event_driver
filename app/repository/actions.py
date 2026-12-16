@@ -101,3 +101,14 @@ async def new_product(product: ProductSchema):
                 return True
             except:
                 return False
+
+async def get_productes():
+    async with async_session() as session:
+        async with session.begin():
+            try:
+                stmt = select(Product)
+                result = await session.execute(stmt)
+                productes = await result.scalars().all()
+                return productes
+            except:
+                return None
